@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: recrutement
+      POSTGRES_PASSWORD: recrutement
+      POSTGRES_DB: recrutement
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  back:
+    build: ./back
+    environment:
+      PORT: 4000
+      FRONT_URL: http://localhost:3000
+      DATABASE_URL: postgresql://recrutement:recrutement@db:5432/recrutement
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+
+  front:
+    build:
+      context: ./front
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - back
+
+volumes:
+  db_data:
