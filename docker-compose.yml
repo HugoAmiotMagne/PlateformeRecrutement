@@ -9,9 +9,13 @@ services:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+      # Crée les tables au premier démarrage (volume vide)
+      - ./back/src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
 
   back:
-    build: ./back
+    build:
+      context: .
+      dockerfile: back/Dockerfile
     environment:
       PORT: 4000
       FRONT_URL: http://localhost:3000
@@ -23,7 +27,8 @@ services:
 
   front:
     build:
-      context: ./front
+      context: .
+      dockerfile: front/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://localhost:4000
     ports:
