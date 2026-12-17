@@ -1,4 +1,5 @@
 import type { ModeTravail, TypeContrat } from "@plateforme/shared";
+import type { EntrepriseResumeEntity } from "./entreprise.entity.js";
 
 /** Une ligne de la table `offres`. */
 export interface OffreEntity {
@@ -15,3 +16,6 @@ export interface OffreEntity {
   recruteur_id: number; // clé étrangère -> utilisateurs.id
   created_at: Date;
 }
+
+/** Une offre + son entreprise, résultat d'un JOIN. */
+export type OffreDetailEntity = OffreEntity & { entreprise: EntrepriseResumeEntity };

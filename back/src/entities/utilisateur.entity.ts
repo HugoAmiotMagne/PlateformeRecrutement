@@ -15,3 +15,6 @@ export interface UtilisateurEntity {
   telephone: string | null;
   created_at: Date;
 }
+
+/** Les colonnes du candidat renvoyées avec une candidature (jointure SQL). */
+export type UtilisateurResumeEntity = Pick<UtilisateurEntity, "id" | "nom" | "prenom" | "email">;

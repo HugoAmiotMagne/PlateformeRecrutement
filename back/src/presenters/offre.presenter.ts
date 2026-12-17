@@ -1,25 +1,37 @@
-import type { OffrePresenter, OffreResumePresenter } from "@plateforme/shared";
-import type { EntrepriseEntity, OffreEntity } from "../entities/index.js";
-import { presentEntrepriseResume } from "./entreprise.presenter.js";
+import { Expose, Type } from "class-transformer";
+import type {
+  EntrepriseResumePresenter,
+  ModeTravail,
+  OffrePresenter,
+  OffreResumePresenter,
+  TypeContrat,
+} from "@plateforme/shared";
+import type { OffreDetailEntity } from "../entities/index.js";
+import { EntrepriseResumePresenterClasse } from "./entreprise.presenter.js";
+import { DateVersIso, NullVersUndefined, versPresenter } from "./transformer.js";
 
-/** Une offre a besoin de son entreprise (récupérée avec un JOIN ou une 2e requête). */
-export function presentOffre(o: OffreEntity, entreprise: EntrepriseEntity): OffrePresenter {
-  return {
-    id: o.id,
-    titre: o.titre,
-    description: o.description,
-    ville: o.ville,
-    typeContrat: o.type_contrat,
-    modeTravail: o.mode_travail,
-    salaireMin: o.salaire_min ?? undefined,
-    salaireMax: o.salaire_max ?? undefined,
-    estActive: o.est_active,
-    entreprise: presentEntrepriseResume(entreprise),
-    recruteurId: o.recruteur_id,
-    createdAt: o.created_at.toISOString(),
-  };
+export class OffreResumePresenterClasse implements OffreResumePresenter {
+  @Expose() id!: number;
+  @Expose() titre!: string;
+  @Expose() @Type(() => EntrepriseResumePresenterClasse) entreprise!: EntrepriseResumePresenter;
 }
 
-export function presentOffreResume(o: OffreEntity, entreprise: EntrepriseEntity): OffreResumePresenter {
-  return { id: o.id, titre: o.titre, entreprise: presentEntrepriseResume(entreprise) };
+export class OffrePresenterClasse extends OffreResumePresenterClasse implements OffrePresenter {
+  @Expose() description!: string;
+  @Expose() ville!: string;
+  @Expose({ name: "type_contrat" }) typeContrat!: TypeContrat;
+  @Expose({ name: "mode_travail" }) modeTravail!: ModeTravail;
+  @Expose({ name: "salaire_min" }) @NullVersUndefined() salaireMin?: number;
+  @Expose({ name: "salaire_max" }) @NullVersUndefined() salaireMax?: number;
+  @Expose({ name: "est_active" }) estActive!: boolean;
+  @Expose({ name: "recruteur_id" }) recruteurId!: number;
+  @Expose({ name: "created_at" }) @DateVersIso() createdAt!: string;
+}
+
+export function presentOffre(o: OffreDetailEntity): OffrePresenter {
+  return versPresenter(OffrePresenterClasse, o);
+}
+
+export function presentOffreResume(o: OffreDetailEntity): OffreResumePresenter {
+  return versPresenter(OffreResumePresenterClasse, o);
 }

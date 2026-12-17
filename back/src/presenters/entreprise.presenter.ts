@@ -1,18 +1,25 @@
+import { Expose } from "class-transformer";
 import type { EntreprisePresenter, EntrepriseResumePresenter } from "@plateforme/shared";
 import type { EntrepriseEntity } from "../entities/index.js";
+import { DateVersIso, NullVersUndefined, versPresenter } from "./transformer.js";
+
+export class EntrepriseResumePresenterClasse implements EntrepriseResumePresenter {
+  @Expose() id!: number;
+  @Expose() nom!: string;
+  @Expose() ville!: string;
+  @Expose({ name: "logo_url" }) @NullVersUndefined() logoUrl?: string;
+}
+
+export class EntreprisePresenterClasse extends EntrepriseResumePresenterClasse implements EntreprisePresenter {
+  @Expose() @NullVersUndefined() description?: string;
+  @Expose({ name: "site_web" }) @NullVersUndefined() siteWeb?: string;
+  @Expose({ name: "created_at" }) @DateVersIso() createdAt!: string;
+}
 
 export function presentEntreprise(e: EntrepriseEntity): EntreprisePresenter {
-  return {
-    id: e.id,
-    nom: e.nom,
-    description: e.description ?? undefined,
-    siteWeb: e.site_web ?? undefined,
-    ville: e.ville,
-    logoUrl: e.logo_url ?? undefined,
-    createdAt: e.created_at.toISOString(),
-  };
+  return versPresenter(EntreprisePresenterClasse, e);
 }
 
 export function presentEntrepriseResume(e: EntrepriseEntity): EntrepriseResumePresenter {
-  return { id: e.id, nom: e.nom, ville: e.ville, logoUrl: e.logo_url ?? undefined };
+  return versPresenter(EntrepriseResumePresenterClasse, e);
 }

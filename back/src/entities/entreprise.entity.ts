@@ -8,3 +8,6 @@ export interface EntrepriseEntity {
   logo_url: string | null;
   created_at: Date;
 }
+
+/** Les colonnes de l'entreprise renvoyées avec une offre (jointure SQL). */
+export type EntrepriseResumeEntity = Pick<EntrepriseEntity, "id" | "nom" | "ville" | "logo_url">;

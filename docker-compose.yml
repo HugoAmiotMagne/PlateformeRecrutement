@@ -19,6 +19,7 @@ services:
     environment:
       PORT: 4000
       FRONT_URL: http://localhost:3000
+      JWT_SECRET: change-moi-en-production
       DATABASE_URL: postgresql://recrutement:recrutement@db:5432/recrutement
     ports:
       - "4000:4000"

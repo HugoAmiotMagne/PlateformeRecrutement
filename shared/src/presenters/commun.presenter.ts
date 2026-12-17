@@ -3,6 +3,8 @@ import type { UtilisateurPresenter } from "./utilisateur.presenter.js";
 /** Réponse en cas d'erreur, la même pour toutes les routes. */
 export interface ErreurPresenter {
   message: string;
+  /** Erreurs de validation par champ, ex : { email: ["L'email n'est pas valide"] } */
+  erreurs?: Record<string, string[]>;
 }
 
 /** Réponse après inscription ou connexion. */
