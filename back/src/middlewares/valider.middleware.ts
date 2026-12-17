@@ -5,7 +5,14 @@ import type { ErreurPresenter } from "@plateforme/shared";
 
 type Source = "body" | "query";
 
-/** Transforme les erreurs de class-validator en { champ: [messages] }. */
+/**
+ * Transforme les erreurs de class-validator en `{ champ: [messages] }`.
+ *
+ * @param erreurs - Erreurs renvoyées par `validate()`.
+ * @param parent - Chemin du champ parent (utilisé par la récursion).
+ * @returns Les messages d'erreur, rangés par champ.
+ * @remarks Fonction pure. Les champs imbriqués sont notés avec un point, ex : `adresse.ville`.
+ */
 function formaterErreurs(erreurs: ValidationError[], parent = ""): Record<string, string[]> {
   const resultat: Record<string, string[]> = {};
   for (const erreur of erreurs) {
@@ -17,11 +24,21 @@ function formaterErreurs(erreurs: ValidationError[], parent = ""): Record<string
 }
 
 /**
- * Valide req.body (ou req.query) avec une classe class-validator.
- * Si c'est bon, remplace les données par l'objet validé, sinon répond 400.
+ * Crée un middleware qui valide `req.body` (ou `req.query`) avec une classe class-validator.
  *
- *   router.post("/", valider(CreerOffreValidator), creerOffre);
- *   router.get("/", valider(FiltresOffresValidator, "query"), listerOffres);
+ * @typeParam T - Classe de validation, ex : `CreerOffreValidator`.
+ * @param classe - Classe décorée avec class-validator.
+ * @param source - Partie de la requête à valider (`"body"` par défaut).
+ * @returns Le middleware Express.
+ * @remarks
+ * Si les données sont valides, elles remplacent `req.body` (ou `req.query`) par l'instance validée et convertie.
+ * Sinon, il répond 400 sans appeler le controller : un champ inconnu est refusé, pas ignoré.
+ *
+ * @example
+ * ```ts
+ * router.post("/offres", valider(CreerOffreValidator), publierOffre);
+ * router.get("/offres", valider(FiltresOffresValidator, "query"), listerOffres);
+ * ```
  */
 export function valider<T extends object>(classe: ClassConstructor<T>, source: Source = "body") {
   return async (req: Request, res: Response<ErreurPresenter>, next: NextFunction): Promise<void> => {

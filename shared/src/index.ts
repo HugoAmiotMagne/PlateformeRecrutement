@@ -1,3 +1,7 @@
+/**
+ * Contrat partagé entre le back et le front : enums, DTO (corps reçus par l'API) et presenters (réponses de l'API).
+ * @packageDocumentation
+ */
 export * from "./enums.js";
 
 // Presenters = ce que l'API RENVOIE

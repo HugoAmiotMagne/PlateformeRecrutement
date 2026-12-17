@@ -1,3 +1,7 @@
+/**
+ * Session de l'utilisateur (token et profil), stockée dans `localStorage`.
+ * @packageDocumentation
+ */
 import { useSyncExternalStore } from "react";
 import type { AuthPresenter } from "@plateforme/shared";
 
@@ -14,6 +18,11 @@ const CLE = "session";
 const abonnes = new Set<() => void>();
 let cache: { brut: string | null; valeur: Session | null } = { brut: null, valeur: null };
 
+/**
+ * Lit la session sans passer par React (utilisée par le client API).
+ * Renvoie le même objet tant que `localStorage` ne change pas, comme l'exige `useSyncExternalStore`.
+ * @returns La session, ou `null` (déconnecté, ou rendu côté serveur)
+ */
 export function lireSession(): Session | null {
   if (typeof window === "undefined") return null;
   const brut = localStorage.getItem(CLE);
@@ -33,11 +42,16 @@ function prevenir() {
   abonnes.forEach((f) => f());
 }
 
+/**
+ * Enregistre la session après une connexion ou une inscription, et prévient les composants abonnés.
+ * @param session - Réponse de l'API (`AuthPresenter`)
+ */
 export function enregistrerSession(session: Session) {
   localStorage.setItem(CLE, JSON.stringify(session));
   prevenir();
 }
 
+/** Déconnecte l'utilisateur et prévient les composants abonnés. */
 export function effacerSession() {
   localStorage.removeItem(CLE);
   prevenir();
@@ -52,6 +66,10 @@ function abonner(f: () => void) {
   };
 }
 
+/**
+ * Hook React de la session, mis à jour à chaque connexion ou déconnexion (même depuis un autre onglet).
+ * @returns `undefined` tant qu'elle n'est pas lue, `null` si personne n'est connecté, sinon la session
+ */
 export function useSession(): Session | null | undefined {
   return useSyncExternalStore(abonner, lireSession, () => undefined);
 }

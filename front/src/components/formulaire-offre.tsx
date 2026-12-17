@@ -15,7 +15,10 @@ import { api, chemins, ErreurApi, lire } from "@/lib/api";
 import { LIBELLES_MODE } from "@/lib/format";
 import { Alerte, Bouton, Carte, Champ, ChampChoix, ChampTexte } from "./ui";
 
-/** "" -> undefined (champ non envoyé), "35000" -> 35000 */
+/**
+ * @param valeur - Valeur d'un champ du formulaire
+ * @returns Le nombre, ou `undefined` si le champ est vide (il n'est alors pas envoyé)
+ */
 function nombre(valeur: FormDataEntryValue | null): number | undefined {
   const texte = String(valeur ?? "").trim();
   return texte === "" ? undefined : Number(texte);
@@ -25,7 +28,14 @@ function texte(valeur: FormDataEntryValue | null): string {
   return String(valeur ?? "").trim();
 }
 
-/** Formulaire commun à la création (POST) et à la modification (PATCH) d'une offre. */
+/**
+ * Formulaire commun à la création (POST) et à la modification (PATCH) d'une offre.
+ * Il permet aussi de créer une entreprise sans quitter la page.
+ *
+ * @param props.initiale - Offre à modifier (absente pour une création)
+ * @param props.libelle - Texte du bouton d'envoi
+ * @param props.enregistrer - Appel à l'API ; une {@link ErreurApi} levée s'affiche sous les champs
+ */
 export function FormulaireOffre({
   initiale,
   libelle,

@@ -1,3 +1,4 @@
+/** Une entreprise telle que l'API la renvoie. */
 export interface EntreprisePresenter {
   id: number;
   nom: string;

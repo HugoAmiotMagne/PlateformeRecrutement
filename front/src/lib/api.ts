@@ -1,3 +1,7 @@
+/**
+ * Client de l'API : une seule fonction fait les appels HTTP, toutes les routes sont listées ici.
+ * @packageDocumentation
+ */
 import type {
   AuthPresenter,
   CandidaturePresenter,
@@ -15,13 +19,23 @@ import type {
 } from "@plateforme/shared";
 import { effacerSession, lireSession } from "./session";
 
+/** URL de base de l'API (variable `NEXT_PUBLIC_API_URL`). */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
-/** Erreur renvoyée par l'API : message général + erreurs par champ (validation). */
+/**
+ * Erreur renvoyée par l'API : un message général et les erreurs par champ (validation).
+ *
+ * @example
+ * ```tsx
+ * <Champ name="email" erreurs={erreur?.erreurs.email} />
+ * ```
+ */
 export class ErreurApi extends Error {
   constructor(
     message: string,
+    /** Code HTTP (0 si l'API n'a pas pu être jointe) */
     public statut: number,
+    /** Messages par champ, ex : `{ email: ["L'email n'est pas valide"] }` */
     public erreurs: Record<string, string[]> = {},
   ) {
     super(message);
@@ -30,6 +44,17 @@ export class ErreurApi extends Error {
 
 type Methode = "GET" | "POST" | "PATCH" | "DELETE";
 
+/**
+ * Appelle l'API en JSON, avec le token de la session s'il y en a un.
+ * Un 401 avec un token déconnecte l'utilisateur (token expiré).
+ *
+ * @typeParam T - Type de la réponse attendue (un presenter de shared)
+ * @param chemin - Chemin de la route, ex : `/api/offres/3`
+ * @param methode - Méthode HTTP
+ * @param corps - Corps envoyé en JSON (un DTO de shared)
+ * @returns La réponse JSON
+ * @throws {@link ErreurApi} si l'API est injoignable ou répond une erreur
+ */
 async function requete<T>(chemin: string, methode: Methode = "GET", corps?: unknown): Promise<T> {
   const token = lireSession()?.token;
   const headers: Record<string, string> = {};
@@ -58,6 +83,10 @@ async function requete<T>(chemin: string, methode: Methode = "GET", corps?: unkn
   return json as T;
 }
 
+/**
+ * @param statut - Code HTTP
+ * @returns Un message lisible, quand l'API n'en a pas fourni
+ */
 function messageParDefaut(statut: number): string {
   if (statut === 401) return "Vous devez être connecté.";
   if (statut === 403) return "Vous n'avez pas le droit de faire ça.";
@@ -65,7 +94,11 @@ function messageParDefaut(statut: number): string {
   return `Erreur du serveur (${statut}).`;
 }
 
-/** Construit "?ville=Paris&page=2" en ignorant les valeurs vides (le back refuse "" pour un enum). */
+/**
+ * Construit une query string en ignorant les valeurs vides (le back refuse `""` pour un enum).
+ * @param params - Filtres
+ * @returns Ex : `"?ville=Paris&page=2"`, ou `""` si aucun filtre
+ */
 function queryString(params: object): string {
   const qs = new URLSearchParams();
   for (const [cle, valeur] of Object.entries(params)) {
@@ -88,10 +121,20 @@ export const chemins = {
   entreprises: "/api/entreprises", // (*)
 };
 
-/** Fonction de chargement passée à useSWR. */
+/**
+ * Fonction de chargement passée à `useSWR`.
+ * @typeParam T - Type de la réponse
+ * @param chemin - Une valeur de {@link chemins}
+ * @returns La réponse JSON
+ *
+ * @example
+ * ```ts
+ * const { data } = useSWR(chemins.offre(3), lire<OffrePresenter>);
+ * ```
+ */
 export const lire = <T>(chemin: string) => requete<T>(chemin);
 
-/** Les écritures. */
+/** Les appels qui modifient des données (POST, PATCH). Chacun lève une {@link ErreurApi} en cas d'échec. */
 export const api = {
   inscription: (dto: InscriptionDto) => requete<AuthPresenter>("/api/auth/inscription", "POST", dto),
   connexion: (dto: ConnexionDto) => requete<AuthPresenter>("/api/auth/connexion", "POST", dto),

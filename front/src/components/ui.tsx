@@ -1,3 +1,7 @@
+/**
+ * Composants d'interface de base (boutons, champs, cartes, alertes), stylés avec Tailwind.
+ * @packageDocumentation
+ */
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 
@@ -16,10 +20,12 @@ function classeBouton(variante: Variante, className = "") {
   return `inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${styleBouton[variante]} ${className}`;
 }
 
+/** Bouton avec trois variantes : `primaire`, `secondaire`, `danger`. */
 export function Bouton({ variante = "primaire", className, ...props }: ComponentProps<"button"> & { variante?: Variante }) {
   return <button className={classeBouton(variante, className)} {...props} />;
 }
 
+/** Lien Next.js qui a l'apparence d'un {@link Bouton}. */
 export function LienBouton({
   variante = "primaire",
   className,
@@ -47,6 +53,10 @@ function Enveloppe({ label, name, erreurs, aide, children }: ChampBase & { child
   );
 }
 
+/**
+ * Champ de saisie avec un label, un texte d'aide et les erreurs de l'API en dessous.
+ * @param props.erreurs - Messages renvoyés par l'API pour ce champ (`ErreurApi.erreurs[name]`)
+ */
 export function Champ({ label, name, erreurs, aide, ...props }: ChampBase & ComponentProps<"input">) {
   return (
     <Enveloppe label={label} name={name} erreurs={erreurs} aide={aide}>
@@ -55,6 +65,7 @@ export function Champ({ label, name, erreurs, aide, ...props }: ChampBase & Comp
   );
 }
 
+/** Comme {@link Champ}, pour un texte long (textarea). */
 export function ChampTexte({ label, name, erreurs, aide, ...props }: ChampBase & ComponentProps<"textarea">) {
   return (
     <Enveloppe label={label} name={name} erreurs={erreurs} aide={aide}>
@@ -63,6 +74,11 @@ export function ChampTexte({ label, name, erreurs, aide, ...props }: ChampBase &
   );
 }
 
+/**
+ * Comme {@link Champ}, pour une liste déroulante.
+ * @param props.options - Choix proposés
+ * @param props.vide - Libellé d'une première option vide (ex : "Tous")
+ */
 export function ChampChoix({
   label,
   name,
@@ -94,6 +110,7 @@ export function Badge({ className = "bg-slate-100 text-slate-700", children }: {
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
 }
 
+/** Message d'erreur, de succès ou d'information. */
 export function Alerte({ type = "erreur", children }: { type?: "erreur" | "succes" | "info"; children: ReactNode }) {
   const styles = {
     erreur: "border-rose-200 bg-rose-50 text-rose-800",
@@ -107,6 +124,7 @@ export function Alerte({ type = "erreur", children }: { type?: "erreur" | "succe
   );
 }
 
+/** Indicateur de chargement. */
 export function Chargement({ texte = "Chargement…" }: { texte?: string }) {
   return (
     <div className="flex items-center gap-3 py-10 text-sm text-slate-500" role="status">
@@ -116,6 +134,7 @@ export function Chargement({ texte = "Chargement…" }: { texte?: string }) {
   );
 }
 
+/** Titre de page, avec un sous-titre et des actions facultatifs. */
 export function EnTetePage({ titre, sousTitre, actions }: { titre: string; sousTitre?: string; actions?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

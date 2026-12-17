@@ -25,6 +25,10 @@ import {
   ModifierStatutCandidatureValidator,
 } from "../validators/index.js";
 
+/**
+ * Toutes les routes de l'API, montées sur `/api` dans `index.ts`.
+ * Ordre des middlewares : authentification → validation → controller.
+ */
 export const routes = Router();
 
 // Authentification

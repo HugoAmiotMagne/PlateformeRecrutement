@@ -8,8 +8,16 @@ import { LIBELLES_ROLE } from "@/lib/format";
 import { Alerte, Chargement } from "./ui";
 
 /**
- * Affiche children seulement si l'utilisateur est connecté (et a le bon rôle).
- * Sinon : redirection vers /connexion. La vraie sécurité reste dans le back.
+ * Affiche son contenu seulement si l'utilisateur est connecté (et a le bon rôle).
+ * Sinon, il redirige vers `/connexion`. La vraie sécurité reste dans le back.
+ *
+ * @param props.role - Rôle exigé (facultatif)
+ * @param props.children - Fonction qui reçoit la session et renvoie le contenu
+ *
+ * @example
+ * ```tsx
+ * <Protege role="recruteur">{(session) => <p>Bonjour {session.utilisateur.prenom}</p>}</Protege>
+ * ```
  */
 export function Protege({ role, children }: { role?: Role; children: (session: Session) => ReactNode }) {
   const session = useSession();

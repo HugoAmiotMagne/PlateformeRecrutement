@@ -14,9 +14,8 @@ export interface CandidatureEntity {
   created_at: Date;
 }
 
-/** Une candidature + son offre, l'entreprise et le candidat, résultat de plusieurs JOIN. */
+/** Une candidature + son offre (avec l'entreprise) et le candidat, résultat de plusieurs JOIN. */
 export type CandidatureDetailEntity = CandidatureEntity & {
-  offre: Pick<OffreEntity, "id" | "titre">;
-  entreprise: EntrepriseResumeEntity;
+  offre: Pick<OffreEntity, "id" | "titre"> & { entreprise: EntrepriseResumeEntity };
   candidat: UtilisateurResumeEntity;
 };

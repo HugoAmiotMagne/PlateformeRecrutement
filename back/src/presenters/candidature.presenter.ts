@@ -1,3 +1,7 @@
+/**
+ * Classe presenter des candidatures (entity snake_case → réponse camelCase).
+ * @packageDocumentation
+ */
 import { Expose, Type } from "class-transformer";
 import type {
   CandidaturePresenter,
@@ -5,11 +9,15 @@ import type {
   StatutCandidature,
   UtilisateurResumePresenter,
 } from "@plateforme/shared";
-import type { CandidatureDetailEntity } from "../entities/index.js";
 import { OffreResumePresenterClasse } from "./offre.presenter.js";
 import { UtilisateurResumePresenterClasse } from "./utilisateur.presenter.js";
-import { DateVersIso, NullVersUndefined, versPresenter } from "./transformer.js";
+import { DateVersIso, NullVersUndefined } from "./transformer.js";
 
+/**
+ * Candidature complète : offre visée (avec son entreprise) et candidat.
+ *
+ * @remarks La lettre de motivation est absente du JSON si le candidat n'en a pas écrit.
+ */
 export class CandidaturePresenterClasse implements CandidaturePresenter {
   @Expose() id!: number;
   @Expose() @Type(() => OffreResumePresenterClasse) offre!: OffreResumePresenter;
@@ -18,9 +26,4 @@ export class CandidaturePresenterClasse implements CandidaturePresenter {
   @Expose({ name: "lettre_motivation" }) @NullVersUndefined() lettreMotivation?: string;
   @Expose() statut!: StatutCandidature;
   @Expose({ name: "created_at" }) @DateVersIso() createdAt!: string;
-}
-
-/** L'entreprise est rangée dans l'offre, comme dans OffreResumePresenter. */
-export function presentCandidature(c: CandidatureDetailEntity): CandidaturePresenter {
-  return versPresenter(CandidaturePresenterClasse, { ...c, offre: { ...c.offre, entreprise: c.entreprise } });
 }
